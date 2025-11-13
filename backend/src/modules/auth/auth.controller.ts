@@ -1,8 +1,8 @@
 import { Request, Response } from "express";
-import { prisma } from "../prisma/client";
+import { prisma } from "../../prisma/client";
 import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
-import { ENV } from "../config/env";
+import { ENV } from "../../config/env";
 import crypto from "crypto";
 
 export const registerUser = async (req: Request, res: Response) => {
@@ -20,13 +20,21 @@ export const registerUser = async (req: Request, res: Response) => {
       data: { username, email, password: hashed, mobile },
     });
 
-    const token = jwt.sign(
-      { id: user.id, email: user.email, username: user.username },
-      ENV.JWT_SECRET,
-      {
-        expiresIn: "7d",
-      }
-    );
+    // If register route gets ?groupId=<id>
+    if (req.query.groupId) {
+      console.log("here", req.query.groupId);
+      await prisma.groupMembers.create({
+        data: {
+          userId: user.id,
+          groupId: req.query.groupId as string,
+          role: "member",
+        },
+      });
+    }
+
+    const token = jwt.sign({ user }, ENV.JWT_SECRET, {
+      expiresIn: "7d",
+    });
 
     res.status(201).json({ user: { id: user.id, username, email }, token });
   } catch (err) {
@@ -44,13 +52,11 @@ export const loginUser = async (req: Request, res: Response) => {
     const valid = await bcrypt.compare(password, user.password);
     if (!valid) return res.status(401).json({ message: "Invalid credentials" });
 
-    const token = jwt.sign(
-      { id: user.id, email: user.email, username: user.username },
-      ENV.JWT_SECRET,
-      {
-        expiresIn: "7d",
-      }
-    );
+    const { password: _, ...safeUser } = user;
+
+    const token = jwt.sign({ user: safeUser }, ENV.JWT_SECRET, {
+      expiresIn: "7d",
+    });
 
     res.json({
       user: { id: user.id, username: user.username, email: user.email },

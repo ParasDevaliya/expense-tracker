@@ -55,7 +55,7 @@ export default function DashboardFooter() {
           </div>
           <div>
             <Link
-              to="/addfriends"
+              to="/addfriend"
               className="flex flex-col justify-items-center items-center hover:bg-base-300 p-2 rounded-sm"
             >
               <svg

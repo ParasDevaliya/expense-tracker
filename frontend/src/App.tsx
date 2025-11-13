@@ -8,10 +8,13 @@ import ResetPassword from "./pages/auth/resetpassword";
 import Dashboard from "./pages/dashboard/home";
 import AddExpense from "./pages/dashboard/addexpense";
 import AddGroup from "./pages/dashboard/addgroup";
-import AddFriend from "./pages/dashboard/addfriend";
 import Activity from "./pages/dashboard/activity";
 import Profile from "./pages/dashboard/profile";
 import GropupPage from "./pages/dashboard/group-page";
+import SelectGroup from "./pages/dashboard/select-group";
+import Friends from "./pages/dashboard/friends";
+import AddFriend from "./pages/dashboard/addfriend";
+import InvitePage from "./pages/dashboard/invite";
 
 function App() {
   return (
@@ -24,12 +27,15 @@ function App() {
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/reset-password/:token" element={<ResetPassword />} />
           <Route path="/dashboard" element={<Dashboard />} />
-          <Route path="/addexpense" element={<AddExpense />} />
+          <Route path="/addexpens/:id" element={<AddExpense />} />
           <Route path="/addgroup" element={<AddGroup />} />
-          <Route path="/addfriends" element={<AddFriend />} />
+          <Route path="/friends" element={<Friends />} />
+          <Route path="/addfriend" element={<AddFriend />} />
           <Route path="/activity" element={<Activity />} />
           <Route path="/profile" element={<Profile />} />
-          <Route path="/grouppage" element={<GropupPage />} />
+          <Route path="/grouppage/:id" element={<GropupPage />} />
+          <Route path="/selectgroup" element={<SelectGroup />} />
+          <Route path="/invite/:token" element={<InvitePage />} />
         </Routes>
       </BrowserRouter>
     </>

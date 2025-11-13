@@ -1,7 +1,39 @@
-import { Link } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import DashboardFooter from "@/components/dashboard-components/footer";
+import API from "@/api/api";
+import { useEffect, useState } from "react";
+import dayjs from "dayjs";
 
 export default function GropupPage() {
+  const { id } = useParams();
+  const [currentGroup, setCurrentGroup] = useState<any[]>([]);
+  const [groupExpense, setGroupExpense] = useState<any[]>([]);
+
+  const fetchGroups = async () => {
+    try {
+      const data = await API.post("/group/current-group", { id });
+      setCurrentGroup(data.data);
+    } catch (error) {
+      console.error("Error fetching groups:", error);
+    }
+  };
+
+  const fetchGroupExpense = async () => {
+    try {
+      const data = await API.get("/expense/getexpense", {
+        params: { groupId: id },
+      });
+      setGroupExpense(data.data);
+    } catch (error) {
+      console.error("Error fetching groups expense :", error);
+    }
+  };
+
+  useEffect(() => {
+    fetchGroups();
+    fetchGroupExpense();
+  }, []);
+
   return (
     <>
       <div className="min-h-screen bg-base-300">
@@ -37,40 +69,11 @@ export default function GropupPage() {
                 </Link>
               </div>
             </div>
-            <div>
-              <Link to="/dashboard">
-                {" "}
-                <svg
-                  viewBox="0 0 24 24"
-                  role="img"
-                  xmlns="http://www.w3.org/2000/svg"
-                  aria-labelledby="okIconTitle"
-                  stroke="#ffffff"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  fill="none"
-                  color="#000000"
-                  width="25px"
-                  height="25px"
-                >
-                  <g id="SVGRepo_bgCarrier" stroke-width="0"></g>
-                  <g
-                    id="SVGRepo_tracerCarrier"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                  ></g>
-                  <g id="SVGRepo_iconCarrier">
-                    {" "}
-                    <title id="okIconTitle">Ok</title>{" "}
-                    <polyline points="4 13 9 18 20 7"></polyline>{" "}
-                  </g>
-                </svg>
-              </Link>
-            </div>
           </div>
           <div className="mt-5">
-            <h1 className="text-white font-bold text-2xl">Office group</h1>
+            <h1 className="text-white font-bold text-2xl">
+              {currentGroup?.name}
+            </h1>
           </div>
           <div className="mt-2">
             <Link
@@ -129,17 +132,44 @@ export default function GropupPage() {
           <button className="btn btn-primary">Export</button>
         </div>
 
-        <div className="mt-5 text-center">
-          <h2 className="text-white">You are all settled up</h2>
-          <p className="text-gray-300">Tap to show settled expense</p>
+        <div className="space-y-4 p-4">
+          {groupExpense.length > 0 ? (
+            groupExpense.map((group) => (
+              <Link to="#" className="mt-3">
+                <div className="flex gap-3 items-center bg-base-200 p-3 mt-3 rounded-lg transition">
+                  <img src="/bg.svg" className="w-14 h-14" alt="group" />
+                  <div>
+                    <h2 className="text-white font-semibold">
+                      {group?.description}
+                    </h2>
+                    <p className="text-gray-400 text-sm">
+                      {" "}
+                      <span> • Added By </span>
+                      {group.user?.username}
+                    </p>
+                    <p className="text-gray-400 text-sm">
+                      • {dayjs(group.createdAt).format("DD MMMM")}
+                    </p>
+                  </div>
+                </div>
+              </Link>
+            ))
+          ) : (
+            <div className="mt-5 text-center">
+              <h2 className="text-white">You are all settled up</h2>
+              <p className="text-gray-300">Tap to show settled expense</p>
+            </div>
+          )}
         </div>
 
         <div className="flex justify-end fixed bottom-22 right-3">
-          <Link to="/addexpense" className="btn btn-primary mt-5 rounded-full">
+          <Link
+            to={`/addexpens/${currentGroup.id}`}
+            className="btn btn-primary mt-5 rounded-full"
+          >
             + Add expense
           </Link>
         </div>
-
         <DashboardFooter />
       </div>
     </>

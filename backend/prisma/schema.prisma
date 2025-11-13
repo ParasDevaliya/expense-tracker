@@ -8,13 +8,81 @@ datasource db {
 }
 
 model User {
-  id               String    @id @default(auto()) @map("_id") @db.ObjectId
-  username         String
-  email            String    @unique
-  password         String
-  mobile           String?
-  createdAt        DateTime  @default(now())
-  updatedAt        DateTime?  @updatedAt
-  resetToken       String?
-  resetTokenExpiry DateTime?
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  username  String
+  email     String   @unique
+  password  String
+  mobile    String?
+  createdAt DateTime @default(now())
+
+  // 👇 One user can own many groups
+  groupsOwned Group[] @relation("UserGroupsOwned")
+
+  // 👇 One user can have many memberships (explicit many-to-many)
+  groupmembers GroupMembers[]
+
+  expenses Expense[]
 }
+
+model Group {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  groupname String
+  type      String
+  createdAt DateTime @default(now())
+
+  // 👇 Each group belongs to one owner
+  ownerId String
+  owner   User   @relation("UserGroupsOwned", fields: [ownerId], references: [id])
+
+  // 👇 One group can have many memberships
+  groupmembers GroupMembers[]
+
+  expenses Expense[]
+  invites  Invite[]
+}
+
+model GroupMembers {
+  id       String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId   String
+  groupId  String
+  joinedAt DateTime @default(now())
+  role     String?  @default("member")
+
+  // 👇 Belongs to one User
+  user User @relation(fields: [userId], references: [id])
+
+  // 👇 Belongs to one Group
+  group Group @relation(fields: [groupId], references: [id])
+
+  @@unique([userId, groupId])
+}
+
+model Expense {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  description String
+  total       Float
+  createdAt   DateTime @default(now())
+
+  userId  String
+  groupId String
+
+  user  User  @relation(fields: [userId], references: [id])
+  group Group @relation(fields: [groupId], references: [id])
+}
+
+model Invite {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  email     String
+  groupId   String
+  token     String   @unique
+  createdAt DateTime @default(now())
+  expiresAt DateTime
+  accepted  Boolean  @default(false)
+
+  // Relation to Group
+  group Group @relation(fields: [groupId], references: [id])
+
+  // 👇 Compound unique constraint (required for upsert)
+  @@unique([email, groupId], name: "email_groupId")
+}
+

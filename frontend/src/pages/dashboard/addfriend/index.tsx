@@ -1,8 +1,40 @@
-import DashboardFooter from "@/components/dashboard-components/footer";
+import API from "@/api/api";
 import DashboardHeder from "@/components/dashboard-components/header";
-import { Link } from "react-router-dom";
+import { getUser } from "@/utils/auth";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm } from "react-hook-form";
+import { useNavigate } from "react-router-dom";
+import z from "zod";
+
+const formSchema = z
+  .object({
+    email: z.email("Email address is required"),
+  })
+  .required();
 
 export default function AddFriend() {
+  const user = getUser();
+  const navigate = useNavigate();
+
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+    watch,
+  } = useForm({
+    resolver: zodResolver(formSchema),
+  });
+
+  const onSubmit = async (data) => {
+    console.log("Form submitted:", data);
+    const res = await API.post("/group/sendemail", { data });
+    if (res.status == 201) {
+      navigate("/dashboard");
+    }
+  };
+
+  const data = watch("email");
+  console.log(data);
   return (
     <>
       <div className="min-h-screen flex flex-col">
@@ -89,117 +121,69 @@ export default function AddFriend() {
                 </div>
               </div>
               <div>
-                <div className="flex gap-3 mt-5 items-center">
-                  <div>
-                    <svg
-                      width="25px"
-                      height="25px"
-                      viewBox="0 -2.5 20 20"
-                      version="1.1"
-                      xmlns="http://www.w3.org/2000/svg"
-                      xmlns:xlink="http://www.w3.org/1999/xlink"
-                      fill="#000000"
-                    >
-                      <g id="SVGRepo_bgCarrier" stroke-width="0"></g>
-                      <g
-                        id="SVGRepo_tracerCarrier"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                      ></g>
-                      <g id="SVGRepo_iconCarrier">
-                        {" "}
-                        <title>email [#1573]</title>{" "}
-                        <desc>Created with Sketch.</desc> <defs> </defs>{" "}
+                <form onSubmit={handleSubmit(onSubmit)}>
+                  <div className="flex gap-3 mt-5 items-center">
+                    <div className="flex flex-col w-full">
+                      <label htmlFor="email" className="mb-1">
+                        Email
+                      </label>
+                      <input
+                        id="groupname"
+                        type="text"
+                        placeholder="Enter Email"
+                        className="input input-primary bg-transparent text-white placeholder-gray-400"
+                        {...register("email")}
+                      />
+                      {errors.email && (
+                        <span className="text-red-500 text-sm mt-1">
+                          {errors.email.message}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                  <div className="flex justify-center">
+                    <button className="btn btn-primary btn-soft mt-5">
+                      <svg
+                        fill="#000000"
+                        height="18px"
+                        width="18px"
+                        version="1.1"
+                        id="Capa_1"
+                        xmlns="http://www.w3.org/2000/svg"
+                        xmlns:xlink="http://www.w3.org/1999/xlink"
+                        viewBox="0 0 328.5 328.5"
+                        xml:space="preserve"
+                      >
+                        <g id="SVGRepo_bgCarrier" stroke-width="0"></g>
                         <g
-                          id="Page-1"
-                          stroke="none"
-                          stroke-width="1"
-                          fill="none"
-                          fill-rule="evenodd"
-                        >
-                          {" "}
-                          <g
-                            id="Dribbble-Light-Preview"
-                            transform="translate(-300.000000, -922.000000)"
-                            fill="#ffffff"
-                          >
-                            {" "}
-                            <g
-                              id="icons"
-                              transform="translate(56.000000, 160.000000)"
-                            >
-                              {" "}
-                              <path
-                                d="M262,764.291 L254,771.318 L246,764.281 L246,764 L262,764 L262,764.291 Z M246,775 L246,766.945 L254,773.98 L262,766.953 L262,775 L246,775 Z M244,777 L264,777 L264,762 L244,762 L244,777 Z"
-                                id="email-[#1573]"
-                              >
-                                {" "}
-                              </path>{" "}
-                            </g>{" "}
-                          </g>{" "}
-                        </g>{" "}
-                      </g>
-                    </svg>
-                  </div>
-                  <div className="flex justify-between items-center w-full">
-                    <h2 className="text-white">John doe</h2>
-                    <small className="text-white">no expense</small>
-                  </div>
-                </div>
-                <div className="flex justify-center">
-                  <Link
-                    to="/addgroup"
-                    className="btn btn-primary btn-soft mt-5"
-                  >
-                    <svg
-                      fill="#000000"
-                      height="18px"
-                      width="18px"
-                      version="1.1"
-                      id="Capa_1"
-                      xmlns="http://www.w3.org/2000/svg"
-                      xmlns:xlink="http://www.w3.org/1999/xlink"
-                      viewBox="0 0 328.5 328.5"
-                      xml:space="preserve"
-                    >
-                      <g id="SVGRepo_bgCarrier" stroke-width="0"></g>
-                      <g
-                        id="SVGRepo_tracerCarrier"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
-                      ></g>
-                      <g id="SVGRepo_iconCarrier">
-                        {" "}
-                        <g>
+                          id="SVGRepo_tracerCarrier"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"
+                        ></g>
+                        <g id="SVGRepo_iconCarrier">
                           {" "}
                           <g>
                             {" "}
-                            <polygon points="96.333,150.918 96.333,135.918 55.667,135.918 55.667,95.251 40.667,95.251 40.667,135.918 0,135.918 0,150.918 40.667,150.918 40.667,191.583 55.667,191.583 55.667,150.918 "></polygon>{" "}
-                            <path d="M259.383,185.941H145.858c-38.111,0-69.117,31.006-69.117,69.117v39.928H328.5v-39.928 C328.5,216.948,297.494,185.941,259.383,185.941z M313.5,279.987H91.741v-24.928c0-29.84,24.276-54.117,54.117-54.117h113.524 c29.84,0,54.117,24.277,54.117,54.117L313.5,279.987L313.5,279.987z"></path>{" "}
-                            <path d="M202.621,178.84c40.066,0,72.662-32.597,72.662-72.663s-32.596-72.663-72.662-72.663s-72.663,32.596-72.663,72.663 S162.555,178.84,202.621,178.84z M202.621,48.515c31.795,0,57.662,25.867,57.662,57.663s-25.867,57.663-57.662,57.663 c-31.796,0-57.663-25.868-57.663-57.663S170.825,48.515,202.621,48.515z"></path>{" "}
+                            <g>
+                              {" "}
+                              <polygon points="96.333,150.918 96.333,135.918 55.667,135.918 55.667,95.251 40.667,95.251 40.667,135.918 0,135.918 0,150.918 40.667,150.918 40.667,191.583 55.667,191.583 55.667,150.918 "></polygon>{" "}
+                              <path d="M259.383,185.941H145.858c-38.111,0-69.117,31.006-69.117,69.117v39.928H328.5v-39.928 C328.5,216.948,297.494,185.941,259.383,185.941z M313.5,279.987H91.741v-24.928c0-29.84,24.276-54.117,54.117-54.117h113.524 c29.84,0,54.117,24.277,54.117,54.117L313.5,279.987L313.5,279.987z"></path>{" "}
+                              <path d="M202.621,178.84c40.066,0,72.662-32.597,72.662-72.663s-32.596-72.663-72.662-72.663s-72.663,32.596-72.663,72.663 S162.555,178.84,202.621,178.84z M202.621,48.515c31.795,0,57.662,25.867,57.662,57.663s-25.867,57.663-57.662,57.663 c-31.796,0-57.663-25.868-57.663-57.663S170.825,48.515,202.621,48.515z"></path>{" "}
+                            </g>{" "}
+                            <g> </g> <g> </g> <g> </g> <g> </g> <g> </g>{" "}
+                            <g> </g> <g> </g> <g> </g> <g> </g> <g> </g>{" "}
+                            <g> </g> <g> </g> <g> </g> <g> </g> <g> </g>{" "}
                           </g>{" "}
-                          <g> </g> <g> </g> <g> </g> <g> </g> <g> </g> <g> </g>{" "}
-                          <g> </g> <g> </g> <g> </g> <g> </g> <g> </g> <g> </g>{" "}
-                          <g> </g> <g> </g> <g> </g>{" "}
-                        </g>{" "}
-                      </g>
-                    </svg>{" "}
-                    Add more friend
-                  </Link>
-                </div>
+                        </g>
+                      </svg>{" "}
+                      Send invite
+                    </button>
+                  </div>
+                </form>
               </div>
-            </div>
-            <div className="flex justify-end absolute bottom-21 right-3">
-              <Link
-                to="/addexpense"
-                className="btn btn-primary mt-5 rounded-full"
-              >
-                + Add expense
-              </Link>
             </div>
           </div>
         </div>
-        <DashboardFooter />
       </div>
     </>
   );

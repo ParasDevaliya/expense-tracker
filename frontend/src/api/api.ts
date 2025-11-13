@@ -1,19 +1,13 @@
 import axios from "axios";
 
-const API = axios.create({
-  baseURL: "http://localhost:4000/api", // adjust if backend host differs
-  headers: {
-    "Content-Type": "application/json"
-  }
-});
+const token = localStorage.getItem("token");
 
-// Attach token if stored
-API.interceptors.request.use((config) => {
-  const token = localStorage.getItem("token");
-  if (token && config.headers) {
-    config.headers.Authorization = `Bearer ${token}`;
-  }
-  return config;
+const API = axios.create({
+  baseURL: "http://localhost:4000/api",
+  headers: {
+    "Content-Type": "application/json",
+    Authorization: `Bearer ${token}`, // ✅ correct way
+  },
 });
 
 export default API;

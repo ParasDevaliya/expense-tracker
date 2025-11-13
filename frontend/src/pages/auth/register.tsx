@@ -1,9 +1,11 @@
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { useState } from "react";
 import API from "@/api/api";
 
 export default function RegisterPage() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const groupId = searchParams.get("groupId");
 
   const [formData, setFormData] = useState({
     username: "",
@@ -25,7 +27,10 @@ export default function RegisterPage() {
     setError("");
 
     try {
-      const res = await API.post("/auth/register", formData);
+      const res = await API.post(
+        `/auth/register/${groupId ? `?groupId=${groupId}` : ""} `,
+        formData
+      );
 
       // Save token if it exists
       if (res.data?.token) {

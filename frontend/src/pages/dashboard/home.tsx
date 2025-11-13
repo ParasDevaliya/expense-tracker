@@ -1,8 +1,28 @@
+import API from "@/api/api";
 import DashboardFooter from "@/components/dashboard-components/footer";
 import DashboardHeder from "@/components/dashboard-components/header";
+import { getUser } from "@/utils/auth";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 
 export default function Dashboard() {
+  const user = getUser();
+  const [groups, setGroups] = useState<any[]>([]);
+
+  const fetchGroups = async () => {
+    try {
+      const data = await API.get("/group");
+      console.log(data.data, "data");
+      setGroups(data.data);
+    } catch (error) {
+      console.error("Error fetching groups:", error);
+    }
+  };
+
+  useEffect(() => {
+    fetchGroups();
+  }, []);
+
   return (
     <div className="min-h-screen flex flex-col">
       <DashboardHeder />
@@ -88,32 +108,33 @@ export default function Dashboard() {
               </div>
             </div>
 
-            <Link to="/grouppage">
-              {" "}
-              <div className="flex gap-3 mt-5">
-                <div>
-                  <img src="./public/bg.svg" className="w-18 h-18" alt="" />
-                </div>
-                <div>
-                  <h2 className="text-white">Office expense</h2>
-                  <p className="text-white">settled up</p>
-                </div>
-              </div>
-            </Link>
-            <Link to="/grouppage">
-              {" "}
-              <div className="flex gap-3 mt-3">
-                <div>
-                  <img src="./public/file.svg" className="w-18 h-18" alt="" />
-                </div>
-                <div>
-                  <h2 className="text-white">No-group expense</h2>
-                  <p className="text-white">no expense</p>
-                </div>
-              </div>
-            </Link>
+            {/* ✅ GROUP LOOP */}
+            <div className="mt-5 space-y-4">
+              {groups.length > 0
+                ? groups.map((group) => (
+                    <Link
+                      to={`/grouppage/${group.id}`}
+                      key={group.id}
+                      className="mt-3"
+                    >
+                      <div className="flex gap-3 items-center bg-base-200 p-3 mt-3 rounded-lg transition">
+                        <img src="/bg.svg" className="w-14 h-14" alt="group" />
+                        <div>
+                          <h2 className="text-white font-semibold">
+                            {group.groupname}
+                          </h2>
+                          <p className="text-gray-400 text-sm">
+                            {group.type} • Created by {group.owner?.username}
+                          </p>
+                        </div>
+                      </div>
+                    </Link>
+                  ))
+                : null}
+            </div>
 
             <div className="flex justify-center">
+              {" "}
               <Link to="/addgroup" className="btn btn-primary btn-soft mt-3">
                 <svg
                   fill="#000000"
@@ -154,7 +175,7 @@ export default function Dashboard() {
           </div>
         </div>
         <div className="flex justify-end fixed bottom-22 right-3">
-          <Link to="/addexpense" className="btn btn-primary mt-5 rounded-full">
+          <Link to="/selectgroup" className="btn btn-primary mt-5 rounded-full">
             + Add expense
           </Link>
         </div>

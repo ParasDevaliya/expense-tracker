@@ -3,16 +3,26 @@ import DashboardFooter from "@/components/dashboard-components/footer";
 import DashboardHeder from "@/components/dashboard-components/header";
 import { getUser } from "@/utils/auth";
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 
 export default function SelectGroup() {
+  const location = useLocation();
+  const from = location.state?.from;
+
   const user = getUser();
   const [groups, setGroups] = useState<any[]>([]);
-
   const fetchGroups = async () => {
     try {
       const data = await API.get("/group");
-      console.log(data.data, "data");
+      setGroups(data.data);
+    } catch (error) {
+      console.error("Error fetching groups:", error);
+    }
+  };
+
+  const fetchOwnerGroups = async () => {
+    try {
+      const data = await API.get("/group/ownergroup");
       setGroups(data.data);
     } catch (error) {
       console.error("Error fetching groups:", error);
@@ -20,8 +30,13 @@ export default function SelectGroup() {
   };
 
   useEffect(() => {
-    fetchGroups();
-  }, []);
+    if (from === "addexpense") {
+      fetchGroups();
+    } else {
+      fetchOwnerGroups();
+    }
+  }, [from]);
+
   return (
     <>
       <div className="min-h-screen flex flex-col">
@@ -34,7 +49,11 @@ export default function SelectGroup() {
                 {groups.length > 0
                   ? groups.map((group) => (
                       <Link
-                        to={`/addexpens/${group.id}`}
+                        to={
+                          from === "addexpense"
+                            ? `/addexpense/${group.id}`
+                            : `/addfriend/${group.id}`
+                        }
                         key={group.id}
                         className="mt-3"
                       >
@@ -60,6 +79,7 @@ export default function SelectGroup() {
             </div>
           </div>
         </div>{" "}
+        <DashboardFooter />
       </div>
     </>
   );

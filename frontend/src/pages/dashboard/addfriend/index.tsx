@@ -3,7 +3,7 @@ import DashboardHeder from "@/components/dashboard-components/header";
 import { getUser } from "@/utils/auth";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import z from "zod";
 
 const formSchema = z
@@ -15,6 +15,8 @@ const formSchema = z
 export default function AddFriend() {
   const user = getUser();
   const navigate = useNavigate();
+  const { groupId } = useParams();
+  console.log(groupId, "groupid");
 
   const {
     register,
@@ -26,103 +28,58 @@ export default function AddFriend() {
   });
 
   const onSubmit = async (data) => {
-    console.log("Form submitted:", data);
-    const res = await API.post("/group/sendemail", { data });
-    if (res.status == 201) {
+    const res = await API.post("/invite/send", {
+      ...data, // email will come here
+      groupId,
+    });
+    console.log("Form submitted:", res.statusText);
+    if (res.statusText === "OK") {
       navigate("/dashboard");
     }
   };
 
-  const data = watch("email");
-  console.log(data);
   return (
     <>
       <div className="min-h-screen flex flex-col">
-        <DashboardHeder />
+        <div className="flex justify-between items-end mt-5 p-2">
+          <div className="">
+            <div className="flex gap-3">
+              <Link to="/selectgroup">
+                {" "}
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                  width="25px"
+                  height="25px"
+                >
+                  <g id="SVGRepo_bgCarrier" stroke-width="0"></g>
+                  <g
+                    id="SVGRepo_tracerCarrier"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  ></g>
+                  <g id="SVGRepo_iconCarrier">
+                    {" "}
+                    <path
+                      fill-rule="evenodd"
+                      clip-rule="evenodd"
+                      d="M11.7071 4.29289C12.0976 4.68342 12.0976 5.31658 11.7071 5.70711L6.41421 11H20C20.5523 11 21 11.4477 21 12C21 12.5523 20.5523 13 20 13H6.41421L11.7071 18.2929C12.0976 18.6834 12.0976 19.3166 11.7071 19.7071C11.3166 20.0976 10.6834 20.0976 10.2929 19.7071L3.29289 12.7071C3.10536 12.5196 3 12.2652 3 12C3 11.7348 3.10536 11.4804 3.29289 11.2929L10.2929 4.29289C10.6834 3.90237 11.3166 3.90237 11.7071 4.29289Z"
+                      fill="#000000"
+                    ></path>{" "}
+                  </g>
+                </svg>
+              </Link>
+              <h1>Send invite</h1>
+            </div>
+          </div>
+        </div>
         <div className="flex-grow relative p-4 pb-20 bg-base-300">
           <div className="flex  flex-col justify-between ">
             <div>
-              <div className="flex justify-between">
-                <h1 className="text-white">You are all settled up!</h1>
-                <div className="dropdown dropdown-end">
-                  <div
-                    tabIndex={0}
-                    role="button"
-                    className="btn btn-ghost btn-circle avatar"
-                  >
-                    <div className="">
-                      <svg
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        xmlns="http://www.w3.org/2000/svg"
-                        width="25px"
-                        height="25px"
-                      >
-                        <g id="SVGRepo_bgCarrier" stroke-width="0"></g>
-                        <g
-                          id="SVGRepo_tracerCarrier"
-                          stroke-linecap="round"
-                          stroke-linejoin="round"
-                        ></g>
-                        <g id="SVGRepo_iconCarrier">
-                          {" "}
-                          <path
-                            d="M18.48 18.5368H21M4.68 12L3 12.044M4.68 12C4.68 13.3255 5.75451 14.4 7.08 14.4C8.40548 14.4 9.48 13.3255 9.48 12C9.48 10.6745 8.40548 9.6 7.08 9.6C5.75451 9.6 4.68 10.6745 4.68 12ZM10.169 12.0441H21M12.801 5.55124L3 5.55124M21 5.55124H18.48M3 18.5368H12.801M17.88 18.6C17.88 19.9255 16.8055 21 15.48 21C14.1545 21 13.08 19.9255 13.08 18.6C13.08 17.2745 14.1545 16.2 15.48 16.2C16.8055 16.2 17.88 17.2745 17.88 18.6ZM17.88 5.4C17.88 6.72548 16.8055 7.8 15.48 7.8C14.1545 7.8 13.08 6.72548 13.08 5.4C13.08 4.07452 14.1545 3 15.48 3C16.8055 3 17.88 4.07452 17.88 5.4Z"
-                            stroke="#ffffff"
-                            stroke-width="1.5"
-                            stroke-linecap="round"
-                          ></path>{" "}
-                        </g>
-                      </svg>
-                    </div>
-                  </div>
-                  <ul
-                    tabIndex="-1"
-                    className="menu menu-sm dropdown-content bg-base-100 rounded-box z-1 mt-3 w-52 p-2 shadow"
-                  >
-                    <li>
-                      <label className="label cursor-pointer">
-                        <input
-                          type="checkbox"
-                          className="checkbox checkbox-primary"
-                          defaultChecked
-                        />
-                        <span className="label-text">All groups</span>
-                      </label>
-                    </li>
-                    <li>
-                      <label className="label cursor-pointer">
-                        <input
-                          type="checkbox"
-                          className="checkbox checkbox-primary"
-                        />
-                        <span className="label-text">Outstanding balances</span>
-                      </label>
-                    </li>
-                    <li>
-                      <label className="label cursor-pointer">
-                        <input
-                          type="checkbox"
-                          className="checkbox checkbox-primary"
-                        />
-                        <span className="label-text">Groups you owe</span>
-                      </label>
-                    </li>
-                    <li>
-                      <label className="label cursor-pointer">
-                        <input
-                          type="checkbox"
-                          className="checkbox checkbox-primary"
-                        />
-                        <span className="label-text">Groups that owe you</span>
-                      </label>
-                    </li>
-                  </ul>
-                </div>
-              </div>
               <div>
                 <form onSubmit={handleSubmit(onSubmit)}>
-                  <div className="flex gap-3 mt-5 items-center">
+                  <div className="flex gap-3 mt-5 items-center w-full">
                     <div className="flex flex-col w-full">
                       <label htmlFor="email" className="mb-1">
                         Email
@@ -142,9 +99,9 @@ export default function AddFriend() {
                     </div>
                   </div>
                   <div className="flex justify-center">
-                    <button className="btn btn-primary btn-soft mt-5">
+                    <button className="btn btn-primary rounded-full mt-5">
                       <svg
-                        fill="#000000"
+                        fill="#ffffff"
                         height="18px"
                         width="18px"
                         version="1.1"

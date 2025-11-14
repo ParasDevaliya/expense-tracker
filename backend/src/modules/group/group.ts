@@ -3,6 +3,7 @@ import {
   createGroup,
   deleteGroup,
   getAllGroups,
+  getAllownerGroups,
   getCurrentGroup,
   getGroupMembers,
   joinGroup,
@@ -13,6 +14,7 @@ const router = Router();
 
 router.post("/addgroup", verifyAuth, createGroup);
 router.get("/", verifyAuth, getAllGroups);
+router.get("/ownergroup", verifyAuth, getAllownerGroups);
 router.post("/current-group", verifyAuth, getCurrentGroup);
 router.get("/:id", verifyAuth, getGroupMembers);
 router.delete("/:id", verifyAuth, deleteGroup);

@@ -73,3 +73,23 @@ export const getGroupExpenses = async (req: AuthRequest, res: Response) => {
     res.status(500).json({ message: "Server error fetching expenses" });
   }
 };
+
+export const getExpenseDetails = async (req: AuthRequest, res: Response) => {
+  try {
+    const { id } = req.query;
+
+    const expenses = await prisma.expense.findMany({
+      where: { id },
+      include: {
+        user: { select: { id: true, username: true } },
+        group: { select: { id: true, groupname: true } },
+      },
+      orderBy: { createdAt: "desc" },
+    });
+
+    res.status(200).json(expenses);
+  } catch (error) {
+    console.error("Error fetching expenses:", error);
+    res.status(500).json({ message: "Server error fetching expenses" });
+  }
+};

@@ -1,6 +1,10 @@
 import { Router } from "express";
-import { forgotPassword, loginUser, registerUser, resetPassword } from "./auth.controller";
-
+import {
+  forgotPassword,
+  loginUser,
+  registerUser,
+  resetPassword,
+} from "./auth.controller";
 
 const router = Router();
 

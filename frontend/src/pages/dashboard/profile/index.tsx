@@ -13,7 +13,7 @@ export default function Profile() {
       <div className="min-h-screen flex flex-col">
         <DashboardHeder />
         <div className="flex-grow relative p-4 pb-20 bg-base-300">
-          <div className="flex  flex-col justify-between text-[var(--color-text)]">
+          <div className="flex  flex-col justify-between ">
             <div>
               <div className="flex justify-between">
                 <h1 className="font-bold">Account</h1>
@@ -65,8 +65,8 @@ export default function Profile() {
                     viewBox="0 0 1200 1200"
                     enable-background="new 0 0 1200 1200"
                     xml:space="preserve"
-                    fill="#ffffff"
-                    stroke="#ffffff"
+                    fill="#000000"
+                    stroke="#000000"
                     width="25px"
                     height="25px"
                   >
@@ -91,7 +91,7 @@ export default function Profile() {
                     viewBox="0 0 24 24"
                     fill="none"
                     xmlns="http://www.w3.org/2000/svg"
-                    stroke="#ffffff"
+                    stroke="#000000"
                     width="30px"
                     height="30px"
                   >
@@ -120,8 +120,8 @@ export default function Profile() {
                     version="1.1"
                     xmlns="http://www.w3.org/2000/svg"
                     xmlns:xlink="http://www.w3.org/1999/xlink"
-                    fill="#ffffff"
-                    stroke="#ffffff"
+                    fill="#000000"
+                    stroke="#000000"
                     width="25px"
                     height="25px"
                   >
@@ -146,7 +146,7 @@ export default function Profile() {
                         <g
                           id="Dribbble-Light-Preview"
                           transform="translate(-300.000000, -922.000000)"
-                          fill="#ffffff"
+                          fill="#000000"
                         >
                           {" "}
                           <g
@@ -172,7 +172,7 @@ export default function Profile() {
                     viewBox="0 0 24 24"
                     fill="none"
                     xmlns="http://www.w3.org/2000/svg"
-                    stroke="#ffffff"
+                    stroke="#000000"
                     width="25px"
                     height="25px"
                   >
@@ -186,7 +186,7 @@ export default function Profile() {
                       {" "}
                       <path
                         d="M9.00195 17H5.60636C4.34793 17 3.71872 17 3.58633 16.9023C3.4376 16.7925 3.40126 16.7277 3.38515 16.5436C3.37082 16.3797 3.75646 15.7486 4.52776 14.4866C5.32411 13.1835 6.00031 11.2862 6.00031 8.6C6.00031 7.11479 6.63245 5.69041 7.75766 4.6402C8.88288 3.59 10.409 3 12.0003 3C13.5916 3 15.1177 3.59 16.2429 4.6402C17.3682 5.69041 18.0003 7.11479 18.0003 8.6C18.0003 11.2862 18.6765 13.1835 19.4729 14.4866C20.2441 15.7486 20.6298 16.3797 20.6155 16.5436C20.5994 16.7277 20.563 16.7925 20.4143 16.9023C20.2819 17 19.6527 17 18.3943 17H15.0003M9.00195 17L9.00031 18C9.00031 19.6569 10.3435 21 12.0003 21C13.6572 21 15.0003 19.6569 15.0003 18V17M9.00195 17H15.0003"
-                        stroke="#ffffff"
+                        stroke="#000000"
                         stroke-width="2"
                         stroke-linecap="round"
                         stroke-linejoin="round"
@@ -200,7 +200,7 @@ export default function Profile() {
                     viewBox="0 0 24 24"
                     fill="none"
                     xmlns="http://www.w3.org/2000/svg"
-                    stroke="#ffffff"
+                    stroke="#000000"
                     width="25px"
                     height="25px"
                   >
@@ -214,7 +214,7 @@ export default function Profile() {
                       {" "}
                       <path
                         d="M12 14.5V16.5M7 10.0288C7.47142 10 8.05259 10 8.8 10H15.2C15.9474 10 16.5286 10 17 10.0288M7 10.0288C6.41168 10.0647 5.99429 10.1455 5.63803 10.327C5.07354 10.6146 4.6146 11.0735 4.32698 11.638C4 12.2798 4 13.1198 4 14.8V16.2C4 17.8802 4 18.7202 4.32698 19.362C4.6146 19.9265 5.07354 20.3854 5.63803 20.673C6.27976 21 7.11984 21 8.8 21H15.2C16.8802 21 17.7202 21 18.362 20.673C18.9265 20.3854 19.3854 19.9265 19.673 19.362C20 18.7202 20 17.8802 20 16.2V14.8C20 13.1198 20 12.2798 19.673 11.638C19.3854 11.0735 18.9265 10.6146 18.362 10.327C18.0057 10.1455 17.5883 10.0647 17 10.0288M7 10.0288V8C7 5.23858 9.23858 3 12 3C14.7614 3 17 5.23858 17 8V10.0288"
-                        stroke="#ffffff"
+                        stroke="#000000"
                         stroke-width="2"
                         stroke-linecap="round"
                         stroke-linejoin="round"
@@ -260,7 +260,7 @@ export default function Profile() {
                           id="Icon-Set-Filled"
                           sketch:type="MSLayerGroup"
                           transform="translate(-154.000000, -881.000000)"
-                          fill="#ffffff"
+                          fill="#000000"
                         >
                           {" "}
                           <path
@@ -305,7 +305,7 @@ export default function Profile() {
                         {" "}
                         <g
                           id="support"
-                          fill="#ffffff"
+                          fill="#000000"
                           transform="translate(42.666667, 42.666667)"
                         >
                           {" "}
@@ -320,7 +320,7 @@ export default function Profile() {
                 </div>
                 <hr className="my-5" />
                 <button
-                  className="btn btn-link text-white no-underline"
+                  className="btn btn-link no-underline"
                   onClick={handleLogout}
                 >
                   {" "}
@@ -344,13 +344,13 @@ export default function Profile() {
                           fill-rule="evenodd"
                           clip-rule="evenodd"
                           d="M8.25 5.25L9 4.5H18L18.75 5.25V18.75L18 19.5H9L8.25 18.75V16.5H9.75V18H17.25V6H9.75V7.5H8.25V5.25Z"
-                          fill="#ffffff"
+                          fill="#000000"
                         ></path>{" "}
                         <path
                           fill-rule="evenodd"
                           clip-rule="evenodd"
                           d="M7.06068 12.7499L14.25 12.7499L14.25 11.2499L7.06068 11.2499L8.78035 9.53027L7.71969 8.46961L4.18936 11.9999L7.71969 15.5303L8.78035 14.4696L7.06068 12.7499Z"
-                          fill="#ffffff"
+                          fill="#000000"
                         ></path>{" "}
                       </g>
                     </svg>
@@ -358,15 +358,6 @@ export default function Profile() {
                   </div>
                 </button>
               </div>
-            </div>
-
-            <div className="flex justify-end absolute bottom-21 right-3">
-              <Link
-                to="/addexpense"
-                className="btn btn-primary mt-5 rounded-full"
-              >
-                + Add expense
-              </Link>
             </div>
           </div>
         </div>{" "}

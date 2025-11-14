@@ -35,19 +35,48 @@ export const createGroup = async (req: AuthRequest, res: Response) => {
 
 export const getAllGroups = async (req: AuthRequest, res: Response) => {
   try {
+    const userId = String(req.user.id); // IMPORTANT FIX
+
     const groups = await prisma.group.findMany({
-      where: { ownerId: req.user.id },
+      where: {
+        OR: [
+          { ownerId: userId }, // groups created by user
+
+          {
+            groupMembers: {
+              some: { userId }, // groups user joined
+            },
+          },
+        ],
+      },
+
       include: {
         owner: {
-          select: { id: true, username: true, email: true },
+          select: {
+            id: true,
+            username: true,
+            email: true,
+          },
+        },
+
+        groupMembers: {
+          include: {
+            user: {
+              select: {
+                id: true,
+                username: true,
+                email: true,
+              },
+            },
+          },
         },
       },
     });
 
-    res.status(200).json(groups);
+    res.json(groups);
   } catch (error) {
-    console.error(error);
-    res.status(500).json({ message: "Server error" });
+    console.error("Error fetching groups:", error);
+    res.status(500).json({ message: "Error fetching groups" });
   }
 };
 
@@ -161,7 +190,7 @@ export const getCurrentGroup = async (req: AuthRequest, res: Response) => {
             email: true,
           },
         },
-        groupmembers: {
+        groupMembers: {
           include: {
             user: {
               select: { id: true, username: true, email: true },
@@ -176,7 +205,7 @@ export const getCurrentGroup = async (req: AuthRequest, res: Response) => {
     }
 
     // Optionally hide membership IDs and return clean structure
-    const members = group.groupmembers.map((m) => m.user);
+    const members = group.groupMembers.map((m) => m.user);
 
     res.status(200).json({
       id: group.id,
@@ -189,5 +218,23 @@ export const getCurrentGroup = async (req: AuthRequest, res: Response) => {
   } catch (error) {
     console.error("Error fetching group:", error);
     res.status(500).json({ message: "Server error fetching group" });
+  }
+};
+
+export const getAllownerGroups = async (req: AuthRequest, res: Response) => {
+  try {
+    const groups = await prisma.group.findMany({
+      where: { ownerId: req.user.id },
+      include: {
+        owner: {
+          select: { id: true, username: true, email: true },
+        },
+      },
+    });
+
+    res.status(200).json(groups);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ message: "Server error" });
   }
 };

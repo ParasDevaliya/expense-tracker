@@ -136,9 +136,9 @@ export default function RegisterPage() {
             </button>
 
             {/* Login link */}
-            <div className="text-center text-sm text-white mt-3">
+            <div className="text-center text-smmt-3">
               Already have an account?{" "}
-              <Link to="/login" className="text-white hover:underline">
+              <Link to="/login" className="hover:underline">
                 Log in
               </Link>
             </div>
@@ -146,14 +146,14 @@ export default function RegisterPage() {
             {/* Divider */}
             <div className="relative mt-6 text-center text-sm text-gray-600">
               <div className="flex items-center justify-center before:flex-1 before:border-t before:border-gray-300 after:flex-1 after:border-t after:border-gray-300">
-                <span className="px-2 bg-primary-100 text-white">
+                <span className="px-2 bg-primary-100">
                   Or continue with
                 </span>
               </div>
             </div>
 
             {/* Google button */}
-            <button type="button" className="w-full btn btn-primary mt-5">
+            <button type="button" className="w-full btn btn-secondary mt-5">
               Login with Google
             </button>
           </div>

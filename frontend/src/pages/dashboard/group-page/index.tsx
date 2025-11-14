@@ -13,6 +13,7 @@ export default function GropupPage() {
     try {
       const data = await API.post("/group/current-group", { id });
       setCurrentGroup(data.data);
+      console.log(data.data,"data");
     } catch (error) {
       console.error("Error fetching groups:", error);
     }
@@ -23,6 +24,7 @@ export default function GropupPage() {
       const data = await API.get("/expense/getexpense", {
         params: { groupId: id },
       });
+      console.log(data, "data");
       setGroupExpense(data.data);
     } catch (error) {
       console.error("Error fetching groups expense :", error);
@@ -39,7 +41,7 @@ export default function GropupPage() {
       <div className="min-h-screen bg-base-300">
         <div className="bg-base-200 p-4">
           <div className="flex justify-between items-end">
-            <div className="text-[var(--color-text)]">
+            <div className=" ">
               <div className="flex gap-3">
                 <Link to="/dashboard">
                   {" "}
@@ -77,7 +79,7 @@ export default function GropupPage() {
           </div>
           <div className="mt-2">
             <Link
-              to="/addgroup"
+              to={`/addfriend/${currentGroup?.id}`}
               className="btn btn-primary btn-soft mt-3 rounded-full"
             >
               <svg
@@ -118,9 +120,7 @@ export default function GropupPage() {
           </div>
         </div>
 
-        <h2 className="mt-2 px-4 text-white">
-          You are all settled up in this group
-        </h2>
+        <h2 className="mt-2 px-4">You are all settled up in this group</h2>
 
         <div className=" flex gap-3 relative p-4 overflow-x-auto no-scrollbar">
           <button className="btn btn-primary">Settle up</button>
@@ -135,21 +135,26 @@ export default function GropupPage() {
         <div className="space-y-4 p-4">
           {groupExpense.length > 0 ? (
             groupExpense.map((group) => (
-              <Link to="#" className="mt-3">
-                <div className="flex gap-3 items-center bg-base-200 p-3 mt-3 rounded-lg transition">
-                  <img src="/bg.svg" className="w-14 h-14" alt="group" />
+              <Link to={`/expense/${group.id}`} className="mt-3">
+                <div className="flex justify-between items-center bg-base-200 p-3 mt-3 rounded-lg transition">
+                  <div className="flex gap-3">
+                    <img src="/bg.svg" className="w-14 h-14" alt="group" />
+                    <div>
+                      <h2 className="text-white font-semibold">
+                        {group?.description}
+                      </h2>
+                      <p className="text-gray-400 text-sm">
+                        {" "}
+                        <span> • Added By </span>
+                        {group.user?.username}
+                      </p>
+                      <p className="text-gray-400 text-sm">
+                        • {dayjs(group.createdAt).format("DD MMMM")}
+                      </p>
+                    </div>
+                  </div>
                   <div>
-                    <h2 className="text-white font-semibold">
-                      {group?.description}
-                    </h2>
-                    <p className="text-gray-400 text-sm">
-                      {" "}
-                      <span> • Added By </span>
-                      {group.user?.username}
-                    </p>
-                    <p className="text-gray-400 text-sm">
-                      • {dayjs(group.createdAt).format("DD MMMM")}
-                    </p>
+                    <p className="text-white font-bold">₹{group.total}</p>
                   </div>
                 </div>
               </Link>
@@ -164,8 +169,8 @@ export default function GropupPage() {
 
         <div className="flex justify-end fixed bottom-22 right-3">
           <Link
-            to={`/addexpens/${currentGroup.id}`}
-            className="btn btn-primary mt-5 rounded-full"
+            to={`/addexpense/${currentGroup.id}`}
+            className="btn btn-secondary mt-5 rounded-full"
           >
             + Add expense
           </Link>

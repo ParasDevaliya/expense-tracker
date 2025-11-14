@@ -7,18 +7,14 @@ export default function InvitePage() {
   const [message, setMessage] = useState("Checking invite...");
   const navigate = useNavigate();
 
-  console.log(token, "token");
-
   useEffect(() => {
     async function handleInvite() {
       try {
-        console.log("here");
         const res = await axios.get(
           `http://localhost:4000/api/invite/accept/${token}`
         );
         if (res.data.needsRegistration) {
           // redirect to register with prefilled email + groupId
-          console.log(res.data, res.data.groupId,"herefGJ");
           navigate(
             `/register?email=${res.data.email}&groupId=${res.data.groupId}`
           );

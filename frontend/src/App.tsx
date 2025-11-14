@@ -15,6 +15,7 @@ import SelectGroup from "./pages/dashboard/select-group";
 import Friends from "./pages/dashboard/friends";
 import AddFriend from "./pages/dashboard/addfriend";
 import InvitePage from "./pages/dashboard/invite";
+import ExpensePage from "./pages/dashboard/expense";
 
 function App() {
   return (
@@ -27,15 +28,16 @@ function App() {
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/reset-password/:token" element={<ResetPassword />} />
           <Route path="/dashboard" element={<Dashboard />} />
-          <Route path="/addexpens/:id" element={<AddExpense />} />
+          <Route path="/addexpense/:id" element={<AddExpense />} />
           <Route path="/addgroup" element={<AddGroup />} />
           <Route path="/friends" element={<Friends />} />
-          <Route path="/addfriend" element={<AddFriend />} />
+          <Route path="/addfriend/:groupId" element={<AddFriend />} />
           <Route path="/activity" element={<Activity />} />
           <Route path="/profile" element={<Profile />} />
           <Route path="/grouppage/:id" element={<GropupPage />} />
           <Route path="/selectgroup" element={<SelectGroup />} />
           <Route path="/invite/:token" element={<InvitePage />} />
+          <Route path="/expense/:id" element={<ExpensePage />} />
         </Routes>
       </BrowserRouter>
     </>

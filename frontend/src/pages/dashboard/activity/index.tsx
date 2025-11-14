@@ -1,3 +1,4 @@
+import ExpenseButton from "@/components/common/addExpenseButton";
 import DashboardFooter from "@/components/dashboard-components/footer";
 import DashboardHeder from "@/components/dashboard-components/header";
 import { Link } from "react-router-dom";
@@ -14,7 +15,7 @@ export default function Activity() {
                 <h1>Activity</h1>
               </div>
 
-              <div className="flex gap-3 mt-5 items-center">
+              <div className="flex gap-3 mt-5 items-center bg-base-200 px-2 py-3">
                 <div className="relative">
                   <img
                     src="./public/activity.svg"
@@ -38,7 +39,7 @@ export default function Activity() {
                   <small className="text-muted">Today 2:15 PM</small>
                 </div>
               </div>
-              <div className="flex gap-3 mt-5 items-center">
+              <div className="flex gap-3 mt-5 items-center bg-base-200 px-2 py-3">
                 <div className="relative">
                   <img src="./public/group.svg" className="w-18 h-18" alt="" />
                 </div>
@@ -57,14 +58,7 @@ export default function Activity() {
                 </div>
               </div>
             </div>
-            <div className="flex justify-end absolute bottom-21 right-3">
-              <Link
-                to="/addexpense"
-                className="btn btn-primary mt-5 rounded-full"
-              >
-                + Add expense
-              </Link>
-            </div>
+            <ExpenseButton />
           </div>
         </div>{" "}
         {/* bottom padding prevents overlap */}

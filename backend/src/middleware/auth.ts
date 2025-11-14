@@ -21,7 +21,7 @@ export const verifyAuth = async (
     return res.status(401).json({ message: "Invalid token format" });
 
   const token = parts[1];
-  console.log(token, "token");
+  // console.log(token, "token");
   try {
     const payload: any = jwt.verify(token, JWT_SECRET);
     // fetch user if needed

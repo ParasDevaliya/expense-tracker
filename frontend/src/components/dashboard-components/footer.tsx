@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 
 export default function DashboardFooter() {
   return (
-    <div className="fixed bottom-0 left-0 w-fullshadow-sm z-50 w-full px-3 pb-3">
+    <div className="fixed bottom-0 left-0 w-full shadow-sm z-50 px-3 pb-3">
       <div className="">
         <div className="flex justify-between items-center bg-white px-3 shadow-sm rounded-2xl w-full">
           <div className=" bg-white">

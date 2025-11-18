@@ -5,7 +5,6 @@ import { prisma } from "../../prisma/client";
 // 🟢 Add Comment
 export const addComment = async (req: AuthRequest, res: Response) => {
   try {
-    console.log(req.body, "body");
     const { id } = req.params; // <- FIXED
     const { text } = req.body.data;
 

@@ -1,6 +1,7 @@
 import { Response } from "express";
 import { AuthRequest } from "../../middleware/auth";
 import { prisma } from "../../prisma/client";
+import { logActivity } from "../../service/activity.service";
 
 export const createGroup = async (req: AuthRequest, res: Response) => {
   try {
@@ -25,6 +26,13 @@ export const createGroup = async (req: AuthRequest, res: Response) => {
         data: { groupId: group.id, userId: req.body.userId, role: "owner" },
       });
     }
+
+    await logActivity({
+      userId: req.user.id,
+      groupId: group.id,
+      type: "GROUP_CREATED",
+      message: `${req.user.username} created the group "${group.groupname}"`,
+    });
 
     res.status(201).json({ message: "Group created successfully", group });
   } catch (error) {
@@ -236,5 +244,45 @@ export const getAllownerGroups = async (req: AuthRequest, res: Response) => {
   } catch (error) {
     console.error(error);
     res.status(500).json({ message: "Server error" });
+  }
+};
+
+export const updateGroup = async (req: AuthRequest, res: Response) => {
+  try {
+    const { id, name, type } = req.body;
+
+    // basic validation
+    if (!id) {
+      return res.status(400).json({ message: "Group ID is required" });
+    }
+    if (!name && !type) {
+      return res.status(400).json({ message: "Nothing to update" });
+    }
+
+    // Check group exists
+    const existing = await prisma.group.findUnique({
+      where: { id },
+    });
+
+    if (!existing) {
+      return res.status(404).json({ message: "Group not found" });
+    }
+
+    // Update the group
+    const updatedGroup = await prisma.group.update({
+      where: { id },
+      data: {
+        groupname: name || existing.groupname,
+        type: type || existing.type,
+      },
+    });
+
+    return res.status(200).json({
+      message: "Group updated successfully",
+      group: updatedGroup,
+    });
+  } catch (error) {
+    console.error("Update Group Error:", error);
+    return res.status(500).json({ message: "Server Error" });
   }
 };

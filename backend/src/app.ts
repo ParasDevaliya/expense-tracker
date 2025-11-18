@@ -5,6 +5,7 @@ import groupRouter from "./modules/group/group";
 import expenseRouter from "./modules/expense/expense";
 import inviteRouter from "./modules/invite/invite";
 import commentRouter from "./modules/comment/comment";
+import activityRoutes from "./modules/activity/activity";
 
 const app = express();
 
@@ -16,6 +17,8 @@ app.use("/api/group", groupRouter);
 app.use("/api/expense", expenseRouter);
 app.use("/api/invite", inviteRouter);
 app.use("/api/comment", commentRouter);
+app.use("/api/activity", activityRoutes);
+
 
 app.get("/", (req, res) => {
   res.send("API working!");

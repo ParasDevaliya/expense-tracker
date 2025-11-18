@@ -20,6 +20,8 @@ model User {
   groupMembers    GroupMembers[]   @relation("UserGroupMembers")
   expenses        Expense[]
   expenseComments ExpenseComment[]
+  activities      Activity[]
+  subExpense      SubExpense[]
 }
 
 model Group {
@@ -33,6 +35,7 @@ model Group {
   groupMembers GroupMembers[] @relation("GroupMembers")
   expenses     Expense[]
   invites      Invite[]
+  activities   Activity[]
 }
 
 model GroupMembers {
@@ -52,6 +55,8 @@ model Expense {
   id          String   @id @default(auto()) @map("_id") @db.ObjectId
   description String
   total       Float
+  date        String
+  note        String?
   createdAt   DateTime @default(now())
 
   userId  String
@@ -61,6 +66,8 @@ model Expense {
   user            User             @relation(fields: [userId], references: [id])
   group           Group            @relation(fields: [groupId], references: [id])
   expenseComments ExpenseComment[]
+  activities      Activity[]
+  subExpense      SubExpense[]
 }
 
 model Invite {
@@ -89,6 +96,33 @@ model ExpenseComment {
   userId    String
 
   // Relations
+  expense Expense @relation(fields: [expenseId], references: [id])
+  user    User    @relation(fields: [userId], references: [id])
+}
+
+model Activity {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  type      String?
+  message   String
+  createdAt DateTime @default(now())
+
+  userId    String  @db.ObjectId
+  groupId   String  @db.ObjectId
+  expenseId String? @db.ObjectId
+
+  user    User     @relation(fields: [userId], references: [id])
+  group   Group    @relation(fields: [groupId], references: [id])
+  expense Expense? @relation(fields: [expenseId], references: [id])
+}
+
+model SubExpense {
+  id        String @id @default(auto()) @map("_id") @db.ObjectId
+  items     String
+  qty       String
+  price     String
+  expenseId String @db.ObjectId
+  userId    String @db.ObjectId
+
   expense Expense @relation(fields: [expenseId], references: [id])
   user    User    @relation(fields: [userId], references: [id])
 }

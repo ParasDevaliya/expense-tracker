@@ -1,10 +1,11 @@
 import { AuthRequest } from "../../middleware/auth";
 import { Response } from "express";
 import { prisma } from "../../prisma/client";
+import { logActivity } from "../../service/activity.service";
 
 export const addExpense = async (req: AuthRequest, res: Response) => {
   try {
-    const { description, total } = req.body.data;
+    const { description, total, date, note } = req.body.data;
     const userId = req.body.userId;
     const groupId = req.body.groupId;
 
@@ -29,10 +30,21 @@ export const addExpense = async (req: AuthRequest, res: Response) => {
         total: parseFloat(total),
         groupId,
         userId,
+        date,
+        note: note === "" ? null : note,
       },
       include: {
         user: { select: { id: true, username: true, email: true } },
+        group: { select: { id: true, groupname: true } },
       },
+    });
+
+    await logActivity({
+      userId: userId,
+      groupId: groupId,
+      expenseId: expense.id,
+      type: "EXPENSE_ADDED",
+      message: `${expense.user.username} added expense in "${expense.group.groupname}" group`,
     });
 
     res.status(201).json({ message: "Expense added successfully", expense });

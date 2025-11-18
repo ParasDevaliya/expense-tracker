@@ -7,6 +7,7 @@ import {
   getCurrentGroup,
   getGroupMembers,
   joinGroup,
+  updateGroup,
 } from "./group.controller";
 import { verifyAuth } from "../../middleware/auth";
 
@@ -19,5 +20,6 @@ router.post("/current-group", verifyAuth, getCurrentGroup);
 router.get("/:id", verifyAuth, getGroupMembers);
 router.delete("/:id", verifyAuth, deleteGroup);
 router.post("/join", verifyAuth, joinGroup);
+router.put("/update", verifyAuth, updateGroup);
 
 export default router;

@@ -33,7 +33,7 @@ export default function ExpensePage() {
       const data = await API.get("/expense/getexpensedetails", {
         params: { id },
       });
-      console.log(data, "data 123");
+      // console.log(data, "data 123");
       setGroupExpense(data.data);
     } catch (error) {
       console.error("Error fetching groups expense :", error);
@@ -47,7 +47,7 @@ export default function ExpensePage() {
   useEffect(() => {
     const fetchComments = async () => {
       const res = await API.get(`/comment/getcomment/${id}`);
-      console.log(res.data, "data jkdjalsjdl");
+      // console.log(res.data, "data jkdjalsjdl");
       setComments(res.data);
     };
     fetchComments();
@@ -118,14 +118,19 @@ export default function ExpensePage() {
                         <span> • Added By </span>
                         {group.user?.username}
                         <span> on </span>
-                        {dayjs(group.createdAt).format("DD MMMM")}
+                        {group.date}
                       </p>
                       <p className="text-gray-400 text-sm">
-                        • You paid {group.total}
+                        • You paid : {group.total}
                       </p>
                       <p className="text-gray-400 text-sm">
-                        • You owe {group.total}
+                        • You owe : {group.total}
                       </p>
+                      {group.note && (
+                        <p className="text-gray-400 text-sm">
+                          • Notes : {group.note}
+                        </p>
+                      )}
                     </div>
                   </div>
                 </div>
@@ -139,7 +144,7 @@ export default function ExpensePage() {
           )}
         </div>
         <div className="fixed bottom-0 left-0 w-fullshadow-sm z-50 w-full px-3 pb-3">
-          <div className="space-y-4 mt-6 overflow-y-auto max-h-[300px]">
+          <div className="space-y-4 mt-6 overflow-y-auto max-h-[300px] no-scrollbar">
             {comments.map((c) => {
               const isCurrentUser = c.user.id === user.id;
 

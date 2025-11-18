@@ -16,6 +16,7 @@ import Friends from "./pages/dashboard/friends";
 import AddFriend from "./pages/dashboard/addfriend";
 import InvitePage from "./pages/dashboard/invite";
 import ExpensePage from "./pages/dashboard/expense";
+import EditGroup from "./pages/dashboard/editgroup";
 
 function App() {
   return (
@@ -38,6 +39,7 @@ function App() {
           <Route path="/selectgroup" element={<SelectGroup />} />
           <Route path="/invite/:token" element={<InvitePage />} />
           <Route path="/expense/:id" element={<ExpensePage />} />
+          <Route path="/editgroup/:id" element={<EditGroup />} />
         </Routes>
       </BrowserRouter>
     </>

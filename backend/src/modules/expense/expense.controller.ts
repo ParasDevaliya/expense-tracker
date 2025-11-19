@@ -2,10 +2,11 @@ import { AuthRequest } from "../../middleware/auth";
 import { Response } from "express";
 import { prisma } from "../../prisma/client";
 import { logActivity } from "../../service/activity.service";
+import { extractImage } from "../../utils/openAi";
 
 export const addExpense = async (req: AuthRequest, res: Response) => {
   try {
-    const { description, total, date, note } = req.body.data;
+    const { description, total, date, note } = req.body;
     const userId = req.body.userId;
     const groupId = req.body.groupId;
 
@@ -24,6 +25,8 @@ export const addExpense = async (req: AuthRequest, res: Response) => {
         .json({ message: "You are not a member of this group" });
     }
 
+    const fileUrl = req.file ? `./uploads/${req.file.filename}` : null;
+
     const expense = await prisma.expense.create({
       data: {
         description,
@@ -32,6 +35,7 @@ export const addExpense = async (req: AuthRequest, res: Response) => {
         userId,
         date,
         note: note === "" ? null : note,
+        fileUrl,
       },
       include: {
         user: { select: { id: true, username: true, email: true } },
@@ -46,6 +50,11 @@ export const addExpense = async (req: AuthRequest, res: Response) => {
       type: "EXPENSE_ADDED",
       message: `${expense.user.username} added expense in "${expense.group.groupname}" group`,
     });
+    console.log(fileUrl, "here 5");
+    if (fileUrl !== null) {
+      const subExpense = await extractImage(fileUrl);
+      console.log(subExpense, "sub expense");
+    }
 
     res.status(201).json({ message: "Expense added successfully", expense });
   } catch (error) {
@@ -105,3 +114,45 @@ export const getExpenseDetails = async (req: AuthRequest, res: Response) => {
     res.status(500).json({ message: "Server error fetching expenses" });
   }
 };
+
+export const editExpense = async (req: AuthRequest, res: Response) => {
+  try {
+    const { description, total, date, note } = req.body;
+    const expenseId = req.params.expenseId;
+
+    const old = await prisma.expense.findUnique({
+      where: { id: expenseId },
+    });
+
+    if (!old) return res.status(404).json({ message: "Expense not found" });
+
+    const fileUrl = req.file ? `./uploads/${req.file.filename}` : old.fileUrl;
+
+    const expense = await prisma.expense.update({
+      where: { id: expenseId },
+      data: {
+        description,
+        total: parseFloat(total),
+        date,
+        note: note === "" ? null : note,
+        fileUrl,
+      },
+    });
+
+    res.status(200).json({ message: "Expense updated", expense });
+  } catch (err) {
+    console.log("Edit error", err);
+    res.status(500).json({ message: "Server error updating expense" });
+  }
+};
+
+export const getExpenseById = async (req, res) => {
+  const exp = await prisma.expense.findUnique({
+    where: { id: req.params.expenseId },
+    include: { group: true },
+  });
+
+  res.json({ expense: exp });
+};
+
+

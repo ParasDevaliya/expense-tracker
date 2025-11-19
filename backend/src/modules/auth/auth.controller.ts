@@ -4,6 +4,7 @@ import bcrypt from "bcrypt";
 import jwt from "jsonwebtoken";
 import { ENV } from "../../config/env";
 import crypto from "crypto";
+import { AuthRequest } from "../../middleware/auth";
 
 export const registerUser = async (req: Request, res: Response) => {
   try {
@@ -139,5 +140,56 @@ export const resetPassword = async (req: Request, res: Response) => {
   } catch (error) {
     console.error(error);
     res.status(500).json({ message: "Server error" });
+  }
+};
+
+export const getMe = async (req: AuthRequest, res: Response) => {
+  try {
+    const user = await prisma.user.findUnique({
+      where: { id: req.user.id },
+      select: {
+        id: true,
+        username: true,
+        email: true,
+        mobile: true,
+        createdAt: true,
+      },
+    });
+
+    res.json({ user });
+  } catch (error) {
+    res.status(500).json({ message: "Failed to fetch user" });
+  }
+};
+
+// ✅ Update profile
+export const updateProfile = async (req: AuthRequest, res: Response) => {
+  console.log(req.body,"bodt")
+  try {
+    const { username, email, mobile, password } = req.body;
+
+    let data: any = { username, email, mobile };
+
+    // If password is updated
+    if (password && password.trim() !== "") {
+      const hashed = await bcrypt.hash(password, 10);
+      data.password = hashed;
+    }
+
+    const updatedUser = await prisma.user.update({
+      where: { id: req.user.id },
+      data,
+      select: {
+        id: true,
+        username: true,
+        email: true,
+        mobile: true,
+      },
+    });
+
+    res.json({ message: "Profile updated successfully", user: updatedUser });
+  } catch (error) {
+    console.log(error);
+    res.status(500).json({ message: "Failed to update profile" });
   }
 };

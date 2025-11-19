@@ -16,7 +16,14 @@ const formSchema = z.object({
     .max(20, "Maximum 20 characters"),
   total: z.string("You must enter a amount"),
   date: z.string("select date"),
-  note: z.string(),
+  note: z.string().optional(),
+  file: z
+    .any()
+    .refine(
+      (files) => !files || files?.length === 0 || files[0] instanceof File,
+      "Invalid file selected"
+    )
+    .optional(),
 });
 
 const InvisibleInput = React.forwardRef(({ value, onClick, onChange }, ref) => (
@@ -62,9 +69,7 @@ export default function AddExpense() {
       console.error("Error fetching groups:", error);
     }
   };
-  const watchData = watch("note");
-  console.log(watchData, "date");
-
+  
   useEffect(() => {
     fetchGroups();
 
@@ -77,13 +82,31 @@ export default function AddExpense() {
 
   const onSubmit = async (data) => {
     // console.log("Form submitted:", data, user.id);
-    const res = await API.post("/expense/addexpense", {
-      data,
-      userId: user.id,
-      groupId: id,
-    });
-    if (res.status == 201) {
-      navigate(`/grouppage/${id}`);
+
+    try {
+      const formData = new FormData();
+      formData.append("description", data.description);
+      formData.append("total", data.total);
+      formData.append("date", data.date);
+      formData.append("groupId", id);
+      formData.append("userId", user.id);
+
+      if (data.note) {
+        formData.append("note", data.note);
+      }
+      if (data.file?.[0]) {
+        formData.append("file", data.file[0]);
+      }
+      const res = await API.post("/expense/addexpense", formData, {
+        headers: {
+          "Content-Type": "multipart/form-data",
+        },
+      });
+      if (res.status == 201) {
+        navigate(`/grouppage/${id}`);
+      }
+    } catch (error) {
+      console.log("something went to wrong", error);
     }
   };
 
@@ -277,9 +300,8 @@ export default function AddExpense() {
 
                   <p className="capitalize">{currentGroup.name}</p>
                 </div>
-
-                <div className="flex gap-2">
-                  <div className="right-39 absolute top-5">
+                <div className="flex justify-around items-center">
+                  <div className="right-44 absolute top-5">
                     <DatePicker
                       ref={datepickerRef}
                       selected={startDate}
@@ -323,7 +345,14 @@ export default function AddExpense() {
                       </g>
                     </svg>
                   </button>
-                  <button type="button" className="btn btn-lg btn-circle">
+
+                  <button
+                    className="btn btn-lg btn-circle"
+                    type="button"
+                    onClick={() =>
+                      document.getElementById("my_modal_6").showModal()
+                    }
+                  >
                     <svg
                       aria-label="Camera"
                       xmlns="http://www.w3.org/2000/svg"
@@ -345,6 +374,36 @@ export default function AddExpense() {
                       />
                     </svg>
                   </button>
+                  <dialog
+                    id="my_modal_6"
+                    className="modal modal-bottom sm:modal-middle"
+                  >
+                    <div className="modal-box">
+                      <h3 className="font-bold text-lg">Upload file</h3>
+                      {/* <p className="py-4">
+                        Press ESC key or click the button below to close
+                      </p> */}
+
+                      <div className="modal-action flex flex-col">
+                        <input
+                          type="file"
+                          accept="image/*,application/pdf"
+                          className="file-input file-input-primary bg-transparent mt-5 w-full"
+                          {...register("file")}
+                        />
+                        <button
+                          type="button"
+                          className="btn btn-primary"
+                          onClick={() =>
+                            document.getElementById("my_modal_6").close()
+                          }
+                        >
+                          Ok
+                        </button>
+                      </div>
+                    </div>
+                  </dialog>
+
                   <button
                     className="btn btn-lg btn-circle"
                     type="button"
@@ -394,7 +453,7 @@ export default function AddExpense() {
                           id="total"
                           type="text"
                           placeholder="Enter note"
-                          className="input input-primary bg-transparent mt-5"
+                          className="input input-primary bg-transparent mt-5 w-full"
                           {...register("note")}
                         />
                         {errors.note && (
@@ -402,13 +461,19 @@ export default function AddExpense() {
                             {errors.note.message}
                           </span>
                         )}
-                        <form method="dialog">
-                          {/* if there is a button in form, it will close the modal */}
-                          <button className="btn btn-primary">Ok</button>
-                        </form>
+                        <button
+                          className="btn btn-primary"
+                          type="button"
+                          onClick={() =>
+                            document.getElementById("my_modal_5").close()
+                          }
+                        >
+                          Ok
+                        </button>
                       </div>
                     </div>
                   </dialog>
+
                 </div>
               </div>
             </div>

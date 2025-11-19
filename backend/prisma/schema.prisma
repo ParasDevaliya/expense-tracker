@@ -57,6 +57,7 @@ model Expense {
   total       Float
   date        String
   note        String?
+  fileUrl     String? // 👈 ADDED
   createdAt   DateTime @default(now())
 
   userId  String

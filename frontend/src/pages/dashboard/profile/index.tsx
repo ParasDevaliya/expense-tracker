@@ -1,8 +1,21 @@
+import API from "@/api/api";
 import DashboardFooter from "@/components/dashboard-components/footer";
 import DashboardHeder from "@/components/dashboard-components/header";
+import { getUser } from "@/utils/auth";
+import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
 export default function Profile() {
+  const [user, setUser] = useState();
+  // console.log(user.username, "user");
+
+  useEffect(() => {
+    API.get("/auth/me").then((res) => {
+      setUser(res.data.user);
+      console.log(res.data.user, "user");
+    });
+  }, []);
+
   const navigate = useNavigate();
   const handleLogout = () => {
     localStorage.removeItem("token");
@@ -39,11 +52,11 @@ export default function Profile() {
                 <div className=" w-full flex justify-between items-center">
                   <div className="flex flex-col">
                     <h2>
-                      <strong>John doe</strong>
+                      <strong>{user?.username}</strong>
                     </h2>
-                    <small className="text-muted">johndoe@gmail.com</small>
+                    <small className="text-muted">{user?.email}</small>
                   </div>
-                  <Link to="#">Edit</Link>
+                  <Link to="/edit-profile">Edit</Link>
                 </div>
               </div>
 

@@ -118,11 +118,10 @@ model Activity {
 
 model SubExpense {
   id        String @id @default(auto()) @map("_id") @db.ObjectId
-  items     String
-  qty       String
-  price     String
   expenseId String @db.ObjectId
   userId    String @db.ObjectId
+  items     Json // 👈 store all items array here
+  total     Float
 
   expense Expense @relation(fields: [expenseId], references: [id])
   user    User    @relation(fields: [userId], references: [id])

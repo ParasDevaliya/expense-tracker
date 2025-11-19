@@ -18,6 +18,8 @@ export default function ExpensePage() {
   const [comments, setComments] = useState([]);
   const [reload, setReload] = useState(false);
 
+  console.log(groupExpense);
+
   const {
     register,
     handleSubmit,
@@ -170,6 +172,38 @@ export default function ExpensePage() {
                         <p className="text-gray-400 text-sm">
                           • Notes : {group.note}
                         </p>
+                      )}
+                      {group.subExpense?.length > 0 && (
+                        <>
+                          <p className="font-medium text-gray-400">
+                            • Sub Expense Items :
+                          </p>
+                          <div className="overflow-x-auto rounded-box border border-base-content/5 bg-base-100 w-full">
+                            <table className="table w-full">
+                              <thead>
+                                <tr>
+                                  <th></th>
+                                  <th>Name</th>
+                                  <th>Qty</th>
+                                  <th>Price</th>
+                                </tr>
+                              </thead>
+                              <tbody>
+                                {/* row 1 */}
+                                {group.subExpense[0].items?.map(
+                                  (item, index) => (
+                                    <tr>
+                                      <th>{index + 1}</th>
+                                      <td>{item.name}</td>
+                                      <td>{item.qty}</td>
+                                      <td> {item.price}</td>
+                                    </tr>
+                                  )
+                                )}
+                              </tbody>
+                            </table>
+                          </div>
+                        </>
                       )}
                     </div>
                   </div>

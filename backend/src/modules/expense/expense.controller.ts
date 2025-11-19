@@ -53,6 +53,18 @@ export const addExpense = async (req: AuthRequest, res: Response) => {
     console.log(fileUrl, "here 5");
     if (fileUrl !== null) {
       const subExpense = await extractImage(fileUrl);
+      if (subExpense) {
+        const items = subExpense.parsed.items;
+
+        await prisma.subExpense.create({
+          data: {
+            expenseId: expense.id,
+            userId,
+            total: subExpense.parsed.total,
+            items: items, // 👈 store WHOLE array inside JSON field
+          },
+        });
+      }
       console.log(subExpense, "sub expense");
     }
 
@@ -84,6 +96,15 @@ export const getGroupExpenses = async (req: AuthRequest, res: Response) => {
       include: {
         user: { select: { id: true, username: true } },
         group: { select: { id: true, groupname: true } },
+        subExpense: {
+          select: {
+            id: true,
+            items: true,
+            total: true,
+            expenseId: true,
+            userId: true,
+          },
+        },
       },
       orderBy: { createdAt: "desc" },
     });
@@ -104,6 +125,15 @@ export const getExpenseDetails = async (req: AuthRequest, res: Response) => {
       include: {
         user: { select: { id: true, username: true } },
         group: { select: { id: true, groupname: true } },
+        subExpense: {
+          select: {
+            id: true,
+            items: true,
+            total: true,
+            expenseId: true,
+            userId: true,
+          },
+        },
       },
       orderBy: { createdAt: "desc" },
     });
@@ -154,5 +184,3 @@ export const getExpenseById = async (req, res) => {
 
   res.json({ expense: exp });
 };
-
-

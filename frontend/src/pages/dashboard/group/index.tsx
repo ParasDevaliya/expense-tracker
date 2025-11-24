@@ -159,17 +159,19 @@ export default function GropupPage() {
 
         <h2 className="mt-2 px-4">You are all settled up in this group</h2>
 
-        <div className=" flex gap-3 relative p-4 overflow-x-auto no-scrollbar">
-          <button className="btn btn-primary">Settle up</button>
-          <button className="btn btn-primary">Charts</button>
-          <button className="btn btn-primary">Balances</button>
-          <button className="btn btn-primary">Totals</button>
-          <button className="btn btn-primary">Convert to usd</button>
-          <button className="btn btn-primary">whiteboard</button>
-          <button className="btn btn-primary">Export</button>
+        <div className=" flex gap-3 relative px-4 py-2 overflow-x-auto no-scrollbar">
+          <button className="btn btn-primary rounded-full">Settle up</button>
+          <button className="btn btn-primary rounded-full">Charts</button>
+          <button className="btn btn-primary rounded-full">Balances</button>
+          <button className="btn btn-primary rounded-full">Totals</button>
+          <button className="btn btn-primary rounded-full">
+            Convert to usd
+          </button>
+          <button className="btn btn-primary rounded-full">whiteboard</button>
+          <button className="btn btn-primary rounded-full">Export</button>
         </div>
 
-        <div className="space-y-4 p-4 max-h-[400px] overflow-y-auto no-scrollbar">
+        <div className="space-y-4 px-4 py-2 max-h-[400px] overflow-y-auto no-scrollbar">
           {groupExpense.length > 0 ? (
             groupExpense.map((group) => (
               <Link to={`/expense/${group.id}`} className="mt-3">

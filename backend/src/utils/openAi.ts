@@ -1,6 +1,7 @@
 import OpenAI from "openai";
 import fs from "fs";
 import { ENV } from "../config/env";
+import path from "path";
 
 const client = new OpenAI({
   apiKey: ENV.OPENAI_API_KEY,
@@ -10,6 +11,16 @@ const client = new OpenAI({
 
 export const extractImage = async (fileUrl: string) => {
   console.log(fileUrl, "extract function");
+
+  const ext = path.extname(fileUrl).toLowerCase();
+
+  /* ----- PDF ----- */
+  if (ext === ".pdf") {
+    console.log("pdf");
+  } else {
+    console.log("image");
+  }
+
   const imageBase64 = fs.readFileSync(fileUrl).toString("base64");
 
   try {

@@ -1,72 +1,87 @@
-import OpenAI from "openai";
+import { OpenRouter } from "@openrouter/sdk";
 import fs from "fs";
-import { ENV } from "../config/env";
 import path from "path";
+import { ENV } from "../config/env";
+import { prisma } from "../prisma/client";
 
-const client = new OpenAI({
-  apiKey: ENV.OPENAI_API_KEY,
-  baseURL: ENV.OPENAI_BASE_URL,
-  timeout: 60000,
+const openRouter = new OpenRouter({
+  apiKey: ENV.OPENROUTER_KEY!,
 });
 
 export const extractImage = async (fileUrl: string) => {
-  console.log(fileUrl, "extract function");
-
-  const ext = path.extname(fileUrl).toLowerCase();
-
-  /* ----- PDF ----- */
-  if (ext === ".pdf") {
-    console.log("pdf");
-  } else {
-    console.log("image");
-  }
-
-  const imageBase64 = fs.readFileSync(fileUrl).toString("base64");
-
   try {
-    const completion = await client.chat.completions.create({
-      model: "gpt-5-mini",
+    const ext = path.extname(fileUrl).toLowerCase();
+    const fileBase64 = fs.readFileSync(fileUrl).toString("base64");
+    
+    const isPdf = ext === ".pdf";
+    const isImage = [".jpg", ".jpeg", ".png", ".webp"].includes(ext);
+
+    let fileContent;
+
+    if (isPdf) {
+      fileContent = {
+        type: "file",
+        file: {
+          filename: path.basename(fileUrl),
+          fileData: `data:application/pdf;base64,${fileBase64}`,
+        },
+      };
+    } else if (isImage) {
+      fileContent = {
+        // type: "input_image",
+        // image_url: `data:image/${ext.replace(".", "")};base64,${fileBase64}`,
+        type: "image_url",
+        image_url: `data:image/${ext.replace(".", "")};base64,${fileBase64}`,
+      };
+    } else {
+      throw new Error("Unsupported file type");
+    }
+
+    const fileTypeText = isPdf ? "PDF" : "image";
+    // Prompt
+    const promptContent = {
+      type: "text",
+      text: `Extract all relevant text and data from this ${fileTypeText} and return JSON only.`,
+    };
+
+    // Send to Grok
+    const completion = await openRouter.chat.send({
+      model: "x-ai/grok-4.1-fast:free",
       messages: [
         {
           role: "user",
-          content: [
-            {
-              type: "text",
-              text: `Extract structured bill data from this image and return **only valid JSON** like this:
-                        {
-                          "vendor": string,
-                          "date": string,
-                          "total": number,
-                          "currency": string,
-                          "tax" : number,
-                          "items": [{ "name": string, "qty": number, "price": number }]
-                        }`,
-            },
-            {
-              type: "image_url",
-              image_url: {
-                url: `data:image/jpeg;base64,${imageBase64}`,
-              },
-            },
-          ],
+          content: [promptContent, fileContent],
         },
       ],
-      max_tokens: 1000,
+      extra_parameters: { max_output_tokens: 800 },
+      stream: false,
     });
-    const output = completion.choices[0].message.content;
-    console.log(output, "output");
 
-    let parsed;
+    const output = completion.choices[0].message.content;
+    console.log("OpenRouter OUTPUT:", output);
+
+    // JSON parsing
+    let parsed: any;
     try {
       parsed = JSON.parse(output);
-      console.log(parsed, "parsed");
     } catch {
       const match = output?.match(/\{[\s\S]*\}/);
       parsed = match ? JSON.parse(match[0]) : { raw: output };
     }
 
-    return { parsed };
+    if (parsed.error) {
+      console.error("OpenRouter returned an error:", parsed.error);
+      return null;
+    }
+
+    // Save to DB
+    const savedExpense = await prisma.subExpense.create({
+      data: parsed,
+    });
+
+    return savedExpense;
   } catch (error) {
-    console.error("OpenAI API Error:", error);
+    console.error("extractImage ERROR:", error);
+    return null;
   }
 };

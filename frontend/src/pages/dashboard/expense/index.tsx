@@ -194,7 +194,7 @@ export default function ExpensePage() {
                                   (item, index) => (
                                     <tr>
                                       <th>{index + 1}</th>
-                                      <td>{item.name}</td>
+                                      <td>{item.item}</td>
                                       <td>{item.qty}</td>
                                       <td> {item.price}</td>
                                     </tr>

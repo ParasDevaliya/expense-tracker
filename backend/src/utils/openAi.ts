@@ -12,7 +12,7 @@ export const extractImage = async (fileUrl: string) => {
   try {
     const ext = path.extname(fileUrl).toLowerCase();
     const fileBase64 = fs.readFileSync(fileUrl).toString("base64");
-    
+
     const isPdf = ext === ".pdf";
     const isImage = [".jpg", ".jpeg", ".png", ".webp"].includes(ext);
 
@@ -27,34 +27,34 @@ export const extractImage = async (fileUrl: string) => {
         },
       };
     } else if (isImage) {
+      const mime = `image/${ext}`;
       fileContent = {
-        // type: "input_image",
-        // image_url: `data:image/${ext.replace(".", "")};base64,${fileBase64}`,
-        type: "image_url",
-        image_url: `data:image/${ext.replace(".", "")};base64,${fileBase64}`,
+        type: "input_image",
+        data: fileBase64,
+        mime_type: mime,
       };
     } else {
       throw new Error("Unsupported file type");
     }
 
     const fileTypeText = isPdf ? "PDF" : "image";
+
     // Prompt
     const promptContent = {
       type: "text",
       text: `Extract all relevant text and data from this ${fileTypeText} and return JSON only.`,
     };
-
     // Send to Grok
     const completion = await openRouter.chat.send({
       model: "x-ai/grok-4.1-fast:free",
       messages: [
         {
           role: "user",
-          content: [promptContent, fileContent],
+          content: [fileContent, promptContent],
         },
       ],
       extra_parameters: { max_output_tokens: 800 },
-      stream: false,
+      stream: true,
     });
 
     const output = completion.choices[0].message.content;

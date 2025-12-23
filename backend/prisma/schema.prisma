@@ -8,13 +8,121 @@ datasource db {
 }
 
 model User {
-  id               String    @id @default(auto()) @map("_id") @db.ObjectId
-  username         String
-  email            String    @unique
-  password         String
-  mobile           String?
-  createdAt        DateTime  @default(now())
-  updatedAt        DateTime?  @updatedAt
-  resetToken       String?
-  resetTokenExpiry DateTime?
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  username  String
+  email     String   @unique
+  password  String
+  mobile    String?
+  createdAt DateTime @default(now())
+
+  // 👇 Relations
+  groupsOwned     Group[]          @relation("UserGroupsOwned")
+  groupMembers    GroupMembers[]   @relation("UserGroupMembers")
+  expenses        Expense[]
+  expenseComments ExpenseComment[]
+  activities      Activity[]
+  subExpense      SubExpense[]
+}
+
+model Group {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  groupname String
+  type      String
+  ownerId   String   @db.ObjectId // <-- FIXED
+  createdAt DateTime @default(now())
+
+  owner        User           @relation("UserGroupsOwned", fields: [ownerId], references: [id])
+  groupMembers GroupMembers[] @relation("GroupMembers")
+  expenses     Expense[]
+  invites      Invite[]
+  activities   Activity[]
+}
+
+model GroupMembers {
+  id       String   @id @default(auto()) @map("_id") @db.ObjectId
+  userId   String   @db.ObjectId // <-- FIXED
+  groupId  String   @db.ObjectId // <-- FIXED
+  role     String?  @default("member")
+  joinedAt DateTime @default(now())
+
+  user  User  @relation("UserGroupMembers", fields: [userId], references: [id])
+  group Group @relation("GroupMembers", fields: [groupId], references: [id])
+
+  @@unique([userId, groupId])
+}
+
+model Expense {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  description String
+  total       Float
+  date        String
+  note        String?
+  fileUrl     String? // 👈 ADDED
+  createdAt   DateTime @default(now())
+
+  userId  String
+  groupId String
+
+  // 👇 Relations
+  user            User             @relation(fields: [userId], references: [id])
+  group           Group            @relation(fields: [groupId], references: [id])
+  expenseComments ExpenseComment[]
+  activities      Activity[]
+  subExpense      SubExpense[]
+}
+
+model Invite {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  email     String
+  groupId   String
+  token     String   @unique
+  createdAt DateTime @default(now())
+  expiresAt DateTime
+  accepted  Boolean  @default(false)
+
+  // 👇 Relation to Group
+  group Group @relation(fields: [groupId], references: [id])
+
+  // 👇 Compound unique constraint (for upsert)
+  @@unique([email, groupId], name: "email_groupId")
+}
+
+model ExpenseComment {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  text      String
+  createdAt DateTime @default(now())
+
+  // Foreign keys
+  expenseId String
+  userId    String
+
+  // Relations
+  expense Expense @relation(fields: [expenseId], references: [id])
+  user    User    @relation(fields: [userId], references: [id])
+}
+
+model Activity {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  type      String?
+  message   String
+  createdAt DateTime @default(now())
+
+  userId    String  @db.ObjectId
+  groupId   String  @db.ObjectId
+  expenseId String? @db.ObjectId
+
+  user    User     @relation(fields: [userId], references: [id])
+  group   Group    @relation(fields: [groupId], references: [id])
+  expense Expense? @relation(fields: [expenseId], references: [id])
+}
+
+model SubExpense {
+  id        String @id @default(auto()) @map("_id") @db.ObjectId
+  expenseId String @db.ObjectId
+  userId    String @db.ObjectId
+  items     Json // 👈 store all items array here
+  total     Float
+
+  expense Expense @relation(fields: [expenseId], references: [id])
+  user    User    @relation(fields: [userId], references: [id])
 }

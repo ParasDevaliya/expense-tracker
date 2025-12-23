@@ -2,7 +2,7 @@ import DashboardFooter from "@/components/dashboard-components/footer";
 import DashboardHeder from "@/components/dashboard-components/header";
 import { Link } from "react-router-dom";
 
-export default function AddFriend() {
+export default function Friend() {
   return (
     <>
       <div className="min-h-screen flex flex-col">
@@ -148,7 +148,7 @@ export default function AddFriend() {
                 </div>
                 <div className="flex justify-center">
                   <Link
-                    to="/addgroup"
+                    to="/addfriend"
                     className="btn btn-primary btn-soft mt-5"
                   >
                     <svg

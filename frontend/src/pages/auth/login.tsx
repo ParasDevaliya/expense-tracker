@@ -7,6 +7,7 @@ export default function LoginPage() {
   const [formData, setFormData] = useState({ email: "", password: "" });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [reload, setReload] = useState(false);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
@@ -21,6 +22,7 @@ export default function LoginPage() {
       const res = await API.post("/auth/login", formData);
       localStorage.setItem("token", res.data.token);
       navigate("/dashboard");
+      setReload(true);
     } catch (err: any) {
       setError(err?.response?.data?.message || "Login failed");
     } finally {
@@ -88,7 +90,7 @@ export default function LoginPage() {
               {loading ? "Logging in..." : "Login"}
             </button>
 
-            <div className="text-center text-sm text-white mt-3">
+            <div className="text-center text-sm mt-3">
               Don't have an account?{" "}
               <Link to="/register" className="text- font-medium">
                 Sign up
@@ -97,15 +99,13 @@ export default function LoginPage() {
 
             <div className="relative mt-6 text-center text-sm text-gray-600">
               <div className="flex items-center justify-center before:flex-1 before:border-t before:border-gray-300 after:flex-1 after:border-t after:border-gray-300">
-                <span className="px-2 bg-primary-100 text-white">
-                  Or continue with
-                </span>
+                <span className="px-2 bg-primary-100">Or continue with</span>
               </div>
             </div>
 
             <button
               type="button"
-              className="w-full btn btn-primary mt-5"
+              className="w-full btn btn-secondary mt-5"
               // onClick={() => signupWithGoogle()}
             >
               Login with Google
